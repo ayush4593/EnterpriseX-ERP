@@ -1,0 +1,10 @@
+const test=require('node:test'); const assert=require('node:assert/strict'); const d=require('../src/domain');
+test('balanced journal accepted',()=>{assert.equal(d.validateBalancedJournal(100,100),true)});
+test('unbalanced, zero and invalid journals rejected',()=>{for(const [a,b] of [[100,99],[0,0],[-1,-1],[NaN,NaN],[Infinity,Infinity]])assert.throws(()=>d.validateBalancedJournal(a,b))});
+test('partial and exact invoice payments',()=>{assert.equal(d.assertPaymentWithinBalance(100,25,75),0);assert.equal(d.assertPaymentWithinBalance(100,20,30),50)});
+test('invoice overpayment and invalid amounts rejected',()=>{assert.throws(()=>d.assertPaymentWithinBalance(100,90,11),/exceeds outstanding/);assert.throws(()=>d.assertPaymentWithinBalance(100,0,0),/greater than zero/)});
+test('stock is reduced only when sufficient',()=>{assert.equal(d.assertStockAvailable(10,4,'Mouse'),6);assert.throws(()=>d.assertStockAvailable(2,3,'Mouse'),/Insufficient stock/)});
+test('partial and exact receipt',()=>{assert.equal(d.assertReceiptWithinOrdered(10,2,3),5);assert.equal(d.assertReceiptWithinOrdered(10,5,5),10)});
+test('over-receipt and invalid receipt rejected',()=>{assert.throws(()=>d.assertReceiptWithinOrdered(10,8,3),/exceeds ordered/);assert.throws(()=>d.assertReceiptWithinOrdered(10,0,-1),/positive number/)});
+test('tax rounding',()=>{assert.deepEqual(d.calculateTax(1000,18),{tax:180,total:1180});assert.deepEqual(d.calculateTax(99.99,5),{tax:5,total:104.99})});
+test('tax boundaries',()=>{assert.throws(()=>d.calculateTax(-1,5));assert.throws(()=>d.calculateTax(100,101));assert.throws(()=>d.calculateTax(100,-1))});
